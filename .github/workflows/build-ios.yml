@@ -1,0 +1,52 @@
+name: Build iOS unsigned IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Unzip project
+        run: |
+          mkdir -p extracted
+          unzip -q "NOVA-Remote-iOS-v1.0-Projekt.zip" -d extracted
+          find extracted -maxdepth 4 -print
+
+      - name: Build unsigned IPA
+        run: |
+          set -e
+          PROJECT_PATH=$(find extracted -name "NOVA Remote.xcodeproj" -print -quit)
+          if [ -z "$PROJECT_PATH" ]; then
+            PROJECT_PATH=$(find extracted -name "*.xcodeproj" -print -quit)
+          fi
+          echo "Project: $PROJECT_PATH"
+          test -n "$PROJECT_PATH"
+          xcodebuild \
+            -project "$PROJECT_PATH" \
+            -scheme "NOVA Remote" \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" -print -quit)
+          echo "App: $APP_PATH"
+          test -n "$APP_PATH"
+          rm -rf Payload NOVA-Remote-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r NOVA-Remote-unsigned.ipa Payload
+          ls -lh NOVA-Remote-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-Remote-unsigned-IPA
+          path: NOVA-Remote-unsigned.ipa
+          if-no-files-found: error
