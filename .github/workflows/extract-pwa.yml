@@ -1,0 +1,41 @@
+name: Extract PWA to docs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract PWA ZIP into docs
+        run: |
+          set -e
+          rm -rf /tmp/pwa docs
+          mkdir -p /tmp/pwa docs
+          unzip -q "NOVA-Remote-WebApp-v1.0.zip" -d /tmp/pwa
+          find /tmp/pwa -maxdepth 4 -print
+          INDEX=$(find /tmp/pwa -name "index.html" -printf "%d %p\n" | sort -n | head -n 1 | cut -d" " -f2-)
+          echo "index.html: $INDEX"
+          test -n "$INDEX"
+          SRC=$(dirname "$INDEX")
+          cp -R "$SRC"/. docs/
+          touch docs/.nojekyll
+          find docs -type f | sort
+
+      - name: Commit docs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Add PWA files to docs for GitHub Pages"
+            git push
+          fi
