@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>NOVA Remote</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NOVA Remote">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:#000;color:#fff;
+    font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  body{min-height:100dvh;display:flex;flex-direction:column;
+    padding:calc(10px + env(safe-area-inset-top)) 22px calc(14px + env(safe-area-inset-bottom))}
+  button{touch-action:manipulation;user-select:none;-webkit-user-select:none;font:inherit;
+    color:#fff;background:#141414;border:1px solid #232323;cursor:pointer;
+    transition:transform .08s ease,background .12s ease,color .12s ease}
+  button:active{transform:scale(.93);background:#fff;color:#000}
+  button svg{display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.9;
+    stroke-linecap:round;stroke-linejoin:round}
+  .hidden{display:none!important}
+
+  /* ---------- Kopfzeile: nur Logo, Status, Zahnrad ---------- */
+  header{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 0}
+  .logo{font-size:17px;font-weight:800;letter-spacing:.3em;white-space:nowrap}
+  .logo span{color:#6f6f6f;font-weight:600}
+  .headright{display:flex;align-items:center;gap:14px}
+  .status{display:flex;align-items:center;gap:7px;color:#8f8f8f;font-size:12px;white-space:nowrap;
+    background:none;border:0;padding:6px 0}
+  .status:active{transform:none;background:none;color:#fff}
+  .dot{width:8px;height:8px;border-radius:50%;background:#4a4a4a;flex:none}
+  .dot.ok{background:#fff;box-shadow:0 0 9px rgba(255,255,255,.9)}
+  .gear{width:42px;height:42px;border-radius:50%;background:#111;border-color:#202020}
+  .gear svg{width:21px;height:21px}
+
+  /* ---------- Hauptseite: nur Fernbedienung ---------- */
+  main{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;
+    gap:18px;padding:14px 0 4px;max-width:430px;width:100%;margin:0 auto}
+
+  .toprow{display:flex;justify-content:space-between;align-items:center;padding:0 2px}
+  .round{width:62px;height:62px;border-radius:50%;background:#111;border-color:#202020;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    font-size:10px;font-weight:600;color:#b5b5b5}
+  .round svg{width:24px;height:24px;margin:0}
+  .round.home{width:70px;height:70px;background:#181818;color:#fff}
+  .round.home svg{width:27px;height:27px}
+
+  .padwrap{display:flex;justify-content:center}
+  .pad{position:relative;width:min(82vw,340px);aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle at 50% 36%,#1e1e1e,#090909 70%);
+    border:1px solid #262626;box-shadow:0 24px 60px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.05)}
+  .pad button{position:absolute;width:32%;aspect-ratio:1;border-radius:50%;
+    background:transparent;border:0;color:#d8d8d8}
+  .pad button:active{background:rgba(255,255,255,.10);color:#fff;transform:scale(.96)}
+  .pad svg{width:36px;height:36px}
+  .up{top:1.5%;left:34%}.down{bottom:1.5%;left:34%}
+  .left{left:1.5%;top:34%}.right{right:1.5%;top:34%}
+  .pad .ok{left:31.5%;top:31.5%;width:37%;background:#fff;color:#000;
+    font-weight:800;font-size:21px;letter-spacing:.1em;
+    box-shadow:0 10px 30px rgba(255,255,255,.16)}
+  .pad .ok:active{background:#dcdcdc;color:#000;transform:scale(.95)}
+
+  .midrow{display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .rocker{flex:1;display:flex;align-items:center;background:#101010;
+    border:1px solid #212121;border-radius:999px;padding:6px}
+  .rocker button{flex:1;height:56px;border-radius:999px;background:transparent;border:0;color:#cfcfcf}
+  .rocker button:active{background:#fff;color:#000}
+  .rocker svg{width:24px;height:24px}
+  .rocker .sep{width:1px;height:30px;background:#262626;flex:none}
+  .play{width:76px;height:76px;border-radius:50%;background:#fff;color:#000;border-color:#fff;flex:none;
+    box-shadow:0 12px 32px rgba(255,255,255,.14)}
+  .play:active{background:#dcdcdc;color:#000}
+  .play svg{width:30px;height:30px;fill:currentColor;stroke:none;margin-left:17px}
+
+  .bottomrow{display:flex;gap:12px;align-items:stretch}
+  .ch{width:74px;border-radius:26px;background:#101010;border-color:#212121;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-size:11px;font-weight:700;color:#b5b5b5;padding:12px 0}
+  .ch b{font-size:19px;color:#fff;line-height:1}
+  .kb{flex:1;border-radius:26px;background:#fff;color:#000;border-color:#fff;
+    font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;
+    padding:16px 0;box-shadow:0 12px 32px rgba(255,255,255,.12)}
+  .kb:active{background:#dcdcdc;color:#000}
+  .kb svg{width:25px;height:25px;margin:0}
+
+  #toast{min-height:20px;text-align:center;color:#9a9a9a;font-size:13px;padding-top:8px}
+  footer{text-align:center;color:#454545;font-size:10px;letter-spacing:.28em;padding-top:2px}
+
+  /* ---------- Einstellungen (Verbindung nur hier) ---------- */
+  .page{position:fixed;inset:0;background:#000;z-index:20;display:none;flex-direction:column;
+    padding:calc(10px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom))}
+  .page.open{display:flex}
+  .pagehead{display:flex;align-items:center;gap:16px;max-width:430px;width:100%;margin:0 auto}
+  .backbtn{width:46px;height:46px;border-radius:50%;background:#111;border-color:#202020;flex:none}
+  .backbtn svg{width:22px;height:22px}
+  .pagehead h1{font-size:24px;margin:0;font-weight:800;letter-spacing:.01em}
+  .pagebody{max-width:430px;width:100%;margin:26px auto 0;display:flex;flex-direction:column;gap:14px}
+  .label{color:#7c7c7c;font-size:11px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;margin:8px 4px 0}
+  .card{background:#0c0c0c;border:1px solid #1e1e1e;border-radius:28px;padding:16px}
+  .row{display:flex;gap:10px;margin-top:12px}
+  input{flex:1;min-width:0;background:#050505;border:1px solid #262626;border-radius:18px;
+    color:#fff;padding:15px 16px;font-size:16px;outline:none;font-family:inherit}
+  input:focus{border-color:#fff}
+  input::placeholder{color:#5c5c5c}
+  #room{text-transform:uppercase;letter-spacing:.3em;font-weight:800;text-align:center;font-size:21px}
+  .connect{padding:0 20px;border-radius:18px;font-weight:800;background:#fff;color:#000;border-color:#fff}
+  .hint{color:#7c7c7c;font-size:13px;margin-top:12px;line-height:1.55}
+  .connstate{display:flex;align-items:center;gap:9px;color:#b5b5b5;font-size:14px;padding:2px 4px}
+  .version{text-align:center;color:#454545;font-size:11px;letter-spacing:.24em;margin-top:10px}
+
+  /* ---------- Tastatur-Blatt ---------- */
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#0b0b0b;
+    border-top:1px solid #242424;border-radius:30px 30px 0 0;
+    padding:20px 22px calc(18px + env(safe-area-inset-bottom));
+    transform:translateY(105%);transition:transform .22s ease}
+  .sheet.open{transform:none}
+  .sheetinner{max-width:430px;margin:0 auto}
+  .sheethead{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+  .sheet h2{margin:0;font-size:20px;font-weight:800}
+  .sheetclose{width:38px;height:38px;border-radius:50%;background:#161616;border-color:#242424;
+    font-size:17px;color:#b5b5b5;flex:none}
+  .sheet p{margin:0 0 16px;color:#8a8a8a;font-size:13px;line-height:1.5}
+  .sheet .row{margin-top:0}
+  .sheet input{padding:17px 18px;border-radius:20px;font-size:17px}
+  .sendrow{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;margin-top:12px}
+  .sendrow button{padding:16px 6px;border-radius:20px;font-weight:800;font-size:15px}
+  .sendrow .primary{background:#fff;color:#000;border-color:#fff}
+  .sendrow button:disabled{opacity:.45}
+  .sheetstatus{min-height:20px;margin-top:12px;text-align:center;color:#9a9a9a;font-size:13px}
+  .sheetstatus.ok{color:#fff}
+  .clearfield{display:block;margin:2px auto 0;background:none;border:0;color:#7c7c7c;
+    font-size:13px;font-weight:600;padding:8px 14px}
+  .clearfield:active{background:none;color:#fff;transform:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">NOVA <span>REMOTE</span></div>
+  <div class="headright">
+    <button class="status" id="statusBtn" aria-label="Verbindung">
+      <span class="dot" id="dot"></span><span id="statusText">Nicht verbunden</span>
+    </button>
+    <button class="gear" id="gearBtn" aria-label="Einstellungen">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <div class="toprow">
+    <button class="round" data-key="back" aria-label="Zurück">
+      <svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-3"/></svg>Zurück
+    </button>
+    <button class="round home" data-key="home" aria-label="Home">
+      <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home
+    </button>
+    <button class="round" data-key="profile" aria-label="Profil wechseln">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/></svg>Profil
+    </button>
+    <button class="round" data-key="search" aria-label="Suche">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Suche
+    </button>
+  </div>
+
+  <div class="padwrap">
+    <div class="pad">
+      <button class="up" data-key="up" aria-label="Hoch"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+      <button class="left" data-key="left" aria-label="Links"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="ok" data-key="ok" aria-label="OK">OK</button>
+      <button class="right" data-key="right" aria-label="Rechts"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="down" data-key="down" aria-label="Runter"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+  </div>
+
+  <div class="midrow">
+    <div class="rocker" aria-label="Lautstärke">
+      <button data-key="voldown" aria-label="Leiser"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 10h5"/></svg></button>
+      <div class="sep"></div>
+      <button data-key="mute" aria-label="Stumm"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+      <div class="sep"></div>
+      <button data-key="volup" aria-label="Lauter"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></button>
+    </div>
+    <button class="play" data-key="playpause" aria-label="Play / Pause">
+      <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
+    </button>
+  </div>
+
+  <div class="bottomrow">
+    <button class="ch" data-key="channeldown" aria-label="Kanal runter">CH<b>−</b></button>
+    <button class="kb" id="kbBtn">
+      <svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9.5 14h5"/></svg>
+      Tastatur
+    </button>
+    <button class="ch" data-key="channelup" aria-label="Kanal hoch">CH<b>+</b></button>
+  </div>
+</main>
+
+<div id="toast"></div>
+<footer>NOVA REMOTE · Web v1.0</footer>
+
+<!-- Einstellungen: Verbindung gibt es nur hier -->
+<section class="page" id="settingsPage" aria-label="Einstellungen">
+  <div class="pagehead">
+    <button class="backbtn" id="settingsBack" aria-label="Zurück zur Fernbedienung">
+      <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <h1>Einstellungen</h1>
+  </div>
+  <div class="pagebody">
+    <div class="connstate"><span class="dot" id="dot2"></span><span id="statusText2">Nicht verbunden</span></div>
+    <div class="label">Fernseher verbinden</div>
+    <div class="card">
+      <div class="row" style="margin-top:0">
+        <input id="room" autocomplete="off" autocapitalize="characters" maxlength="10" enterkeyhint="go" placeholder="CODE">
+        <button class="connect" id="connectRelayBtn">Verbinden</button>
+      </div>
+      <div class="hint">In NOVA auf dem Fernseher: „Fernbedienung verbinden“ in der Einleitung oder unter Einstellungen. Dort steht ein Code — den hier eingeben und auf Verbinden tippen.</div>
+    </div>
+    <div class="version">NOVA REMOTE · Web v1.0</div>
+  </div>
+</section>
+
+<!-- Tastatur: bewusst einfach — ein Feld, zwei Buttons -->
+<section class="sheet" id="sheet" aria-label="Tastatur">
+  <div class="sheetinner">
+    <div class="sheethead">
+      <h2>Tastatur</h2>
+      <button class="sheetclose" id="closeSheet" aria-label="Schließen">✕</button>
+    </div>
+    <p>Text landet im ausgewählten Feld auf dem Fernseher.</p>
+    <div class="row"><input id="text" autocomplete="off" enterkeyhint="go" placeholder="Hier tippen …"></div>
+    <div class="sendrow">
+      <button id="sendText">Senden</button>
+      <button class="primary" id="sendTextOk">Senden + OK</button>
+    </div>
+    <div class="sheetstatus" id="sheetStatus"></div>
+    <button class="clearfield" id="clearText">TV-Feld leeren</button>
+  </div>
+</section>
+
+<script>
+(function(){
+  "use strict";
+  /* Transport: Supabase Realtime broadcast, channel nova-remote-<code>.
+     Same project as NOVA account sync; publishable key only.
+     The old Render relay was never deployed, so codes never worked. */
+  var RT_URL = "https://uuwfzboggyazxfprbjbz.supabase.co";
+  var RT_KEY = "sb_publishable_Zj8RjSRTF1CJ1RoXEtY53w_o1_2fsSA";
+  var state = {
+    room: localStorage.getItem("nr-room") || "",
+    connected: false,
+    ws: null,
+    joined: false,
+    tvPresent: false,
+    ref: 0,
+    generation: 0,
+    heartbeat: null,
+    reconnect: null,
+    backoff: 1000,
+    queue: [],
+    joinRef: ""
+  };
+  var $ = function(id){ return document.getElementById(id); };
+  var toastTimer = null;
+
+  function toast(msg){
+    $("toast").textContent = msg;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ $("toast").textContent = ""; }, 2800);
+  }
+  function setStatus(ok, text){
+    state.connected = !!ok;
+    $("dot").className = "dot" + (ok ? " ok" : "");
+    $("dot2").className = "dot" + (ok ? " ok" : "");
+    $("statusText").textContent = text;
+    $("statusText2").textContent = text;
+  }
+  function ready(){ return state.room.trim().length >= 4; }
+  function deviceName(){ return "Fernseher"; }
+  function openSettings(){ $("settingsPage").classList.add("open"); }
+  function closeSettings(){ $("settingsPage").classList.remove("open"); }
+  function topic(){ return "realtime:nova-remote-" + state.room.trim().toUpperCase(); }
+  function wsSend(obj){
+    try {
+      if (state.ws && state.ws.readyState === 1){
+        state.ws.send(JSON.stringify(obj));
+        return true;
+      }
+    } catch(e){}
+    return false;
+  }
+  function presenceHasTv(stateObj){
+    if (!stateObj || typeof stateObj !== "object") return false;
+    return Object.keys(stateObj).some(function(k){
+      var metas = (stateObj[k] && stateObj[k].metas) || [];
+      return metas.some(function(m){ return m && m.role === "tv"; });
+    });
+  }
+  function paintStatus(){
+    if (!ready()) setStatus(false, "Nicht verbunden");
+    else if (state.tvPresent) setStatus(true, deviceName() + " verbunden");
+    else if (state.joined) setStatus(false, "TV noch nicht online");
+    else setStatus(false, "Verbinde …");
+  }
+  function flushQueue(){
+    var q = state.queue; state.queue = [];
+    q.forEach(function(payload){ sendNow(payload); });
+  }
+  function sendNow(payload){
+    payload.v = 1;
+    payload.ts = Date.now();
+    var ok = wsSend({ topic: topic(), event: "broadcast",
+      payload: { type: "broadcast", event: "cmd", payload: payload },
+      ref: String(++state.ref) });
+    if (ok && !state.tvPresent)
+      toast("Gesendet. NOVA auf dem TV offen? Code richtig?");
+    return ok;
+  }
+  function send(payload){
+    if (!ready()){
+      toast("Erst in den Einstellungen den Code vom Fernseher eingeben.");
+      openSettings();
+      return Promise.resolve(false);
+    }
+    if (!state.joined){
+      state.queue.push(payload);
+      if (state.queue.length > 20) state.queue.shift();
+      connect(false);
+      return Promise.resolve(true);
+    }
+    return Promise.resolve(sendNow(payload));
+  }
+  function sendKey(key){
+    if (navigator.vibrate) navigator.vibrate(8);
+    return send({type: "key", key: key});
+  }
+  function renderDevice(){ paintStatus(); }
+  function connect(fromSettings){
+    var entered = $("room").value.trim().toUpperCase();
+    if (entered) state.room = entered;
+    localStorage.setItem("nr-room", state.room);
+    if (!ready()){
+      toast("Code eingeben, zum Beispiel K7P4.");
+      return;
+    }
+    var generation = ++state.generation;
+    clearTimeout(state.reconnect);
+    clearInterval(state.heartbeat);
+    if (state.ws){
+      var old = state.ws; state.ws = null;
+      try { old.onclose = null; old.close(); } catch(e){}
+    }
+    state.joined = false;
+    state.tvPresent = false;
+    paintStatus();
+    var wsUrl = RT_URL.replace(/^https:/, "wss:") +
+      "/realtime/v1/websocket?apikey=" + encodeURIComponent(RT_KEY) +
+      "&vsn=1.0.0";
+    var ws;
+    try { ws = new WebSocket(wsUrl); } catch(e){ ws = null; }
+    if (!ws){ scheduleReconnect(generation, fromSettings); return; }
+    state.ws = ws;
+    ws.onopen = function(){
+      if (generation !== state.generation){ try { ws.close(); } catch(e){} return; }
+      state.joinRef = String(++state.ref);
+      wsSend({ topic: topic(), event: "phx_join",
+        ref: state.joinRef,
+        payload: { config: { broadcast: { self: false },
+          presence: { key: "phone-" + Math.random().toString(36).slice(2, 10) } } } });
+    };
+    ws.onmessage = function(msg){
+      if (generation !== state.generation) return;
+      var data;
+      try { data = JSON.parse(msg.data); } catch(e){ return; }
+      if (data.event === "phx_reply" && data.ref === state.joinRef && data.payload &&
+          data.payload.status === "ok"){
+        state.joined = true;
+        state.backoff = 1000;
+        wsSend({ topic: topic(), event: "presence",
+          ref: String(++state.ref),
+          payload: { type: "presence", event: "track",
+            payload: { role: "phone", at: Date.now() } } });
+        clearInterval(state.heartbeat);
+        state.heartbeat = setInterval(function(){
+          wsSend({ topic: "phoenix", event: "heartbeat",
+            payload: {}, ref: String(++state.ref) });
+        }, 25000);
+        paintStatus();
+        flushQueue();
+        return;
+      }
+      if (data.event === "presence_state"){
+        state.tvPresent = presenceHasTv(data.payload);
+        paintStatus();
+        if (state.tvPresent && fromSettings){
+          toast("Fernseher verbunden.");
+          if (navigator.vibrate) navigator.vibrate([12, 40, 12]);
+          closeSettings();
+        }
+        return;
+      }
+      if (data.event === "presence_diff"){
+        var joins = data.payload && data.payload.joins;
+        var leaves = data.payload && data.payload.leaves;
+        if (presenceHasTv(joins)) state.tvPresent = true;
+        else if (presenceHasTv(leaves)) state.tvPresent = false;
+        paintStatus();
+        if (state.tvPresent && fromSettings) closeSettings();
+      }
+    };
+    ws.onerror = function(){ try { ws.close(); } catch(e){} };
+    ws.onclose = function(){
+      if (generation !== state.generation) return;
+      state.joined = false;
+      state.tvPresent = false;
+      clearInterval(state.heartbeat);
+      paintStatus();
+      scheduleReconnect(generation, false);
+    };
+  }
+  function scheduleReconnect(generation, fromSettings){
+    if (generation !== state.generation || !ready()) return;
+    clearTimeout(state.reconnect);
+    state.reconnect = setTimeout(function(){
+      if (generation === state.generation) connect(fromSettings);
+    }, state.backoff);
+    state.backoff = Math.min(state.backoff * 2, 30000);
+  }
+
+  $("gearBtn").addEventListener("click", openSettings);
+  $("statusBtn").addEventListener("click", openSettings);
+  $("settingsBack").addEventListener("click", closeSettings);
+  $("connectRelayBtn").addEventListener("click", function(){ connect(true); });
+  $("room").addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault(); connect(true); }
+  });
+  $("room").addEventListener("input", function(){
+    var clean = $("room").value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+    if ($("room").value !== clean) $("room").value = clean;
+  });
+
+  var REPEAT = {up:1, down:1, left:1, right:1, volup:1, voldown:1, channelup:1, channeldown:1};
+  document.querySelectorAll("[data-key]").forEach(function(b){
+    var delay = null, repeat = null, lastPointer = 0;
+    function stop(){
+      clearTimeout(delay); clearInterval(repeat);
+      delay = repeat = null;
+    }
+    b.addEventListener("pointerdown", function(e){
+      e.preventDefault();
+      lastPointer = Date.now();
+      sendKey(b.dataset.key);
+      if (REPEAT[b.dataset.key]){
+        stop();
+        delay = setTimeout(function(){
+          repeat = setInterval(function(){ sendKey(b.dataset.key); }, 150);
+        }, 450);
+      }
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(function(ev){
+      b.addEventListener(ev, stop);
+    });
+    b.addEventListener("click", function(){
+      if (Date.now() - lastPointer < 800) return;
+      sendKey(b.dataset.key);
+    });
+    b.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+  });
+
+  var sheet = $("sheet"), text = $("text");
+  var sending = false;
+  function sheetStatus(msg, ok){
+    var el = $("sheetStatus");
+    el.textContent = msg || "";
+    el.className = "sheetstatus" + (ok ? " ok" : "");
+  }
+  function setSending(on){
+    sending = on;
+    $("sendText").disabled = on;
+    $("sendTextOk").disabled = on;
+  }
+  $("kbBtn").addEventListener("click", function(){
+    sheet.classList.add("open");
+    setTimeout(function(){ text.focus(); }, 240);
+  });
+  $("closeSheet").addEventListener("click", function(){
+    sheet.classList.remove("open");
+    text.blur();
+  });
+  /* Feldwechsel sauber: Text und OK gehen nacheinander raus (kurze
+     Pause dazwischen, damit der TV den Text ins aktuelle Feld
+     schreibt, BEVOR OK zum nächsten Feld springt). Danach ist das
+     Handy-Feld leer — der nächste Text kann nicht mehr den alten
+     Text mitschleppen oder im ersten Feld landen. */
+  function pushText(withOk){
+    if (sending) return Promise.resolve(false);
+    var value = text.value;
+    if (!value && !withOk){
+      sheetStatus("Erst Text eintippen.");
+      text.focus();
+      return Promise.resolve(false);
+    }
+    setSending(true);
+    var step = value
+      ? send({type: "text", text: value, mode: "replace"})
+      : Promise.resolve(true);
+    return step.then(function(ok){
+      if (!ok || !withOk) return ok;
+      return new Promise(function(resolve){
+        setTimeout(function(){ sendKey("ok").then(resolve); }, 180);
+      });
+    }).then(function(ok){
+      setSending(false);
+      if (ok){
+        text.value = "";
+        text.placeholder = withOk ? "Nächstes Feld …" : "Hier tippen …";
+        sheetStatus(withOk
+          ? "Gesendet ✓ Jetzt das nächste Feld."
+          : "Gesendet ✓", true);
+        if (navigator.vibrate) navigator.vibrate(10);
+      }
+      text.focus();
+      return ok;
+    });
+  }
+  $("sendText").addEventListener("click", function(){ pushText(false); });
+  $("sendTextOk").addEventListener("click", function(){ pushText(true); });
+  $("clearText").addEventListener("click", function(){
+    if (sending) return;
+    text.value = "";
+    text.placeholder = "Hier tippen …";
+    send({type: "text", text: "", mode: "replace"});
+    sheetStatus("TV-Feld geleert.");
+    text.focus();
+  });
+  text.addEventListener("input", function(){ sheetStatus(""); });
+  text.addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault(); pushText(true); }
+  });
+
+  window.novaRemoteHardwareBack = function(){
+    if (sheet.classList.contains("open")){
+      sheet.classList.remove("open"); text.blur();
+    } else if ($("settingsPage").classList.contains("open")){
+      closeSettings();
+    } else sendKey("back");
+  };
+
+  $("room").value = state.room;
+  renderDevice();
+  if (ready()) connect(false);
+})();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+</body>
+</html>

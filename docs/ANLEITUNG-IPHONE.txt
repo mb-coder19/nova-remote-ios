@@ -1,0 +1,13 @@
+NOVA Remote als Web-App auf dem iPhone (ohne Installation, ohne Admin-Rechte, ohne AltStore)
+
+1. Den Link zur NOVA Remote Web-App auf dem iPhone in Safari öffnen (wichtig: Safari, nicht Chrome).
+2. Unten auf das Teilen-Symbol tippen (Quadrat mit Pfeil nach oben).
+3. Nach unten scrollen und „Zum Home-Bildschirm“ tippen.
+4. Oben rechts auf „Hinzufügen“ tippen.
+5. Jetzt liegt „NOVA Remote“ wie eine normale App auf dem Home-Bildschirm. Antippen, sie öffnet sich im Vollbild ohne Safari-Leisten.
+6. Beim ersten Öffnen: Zahnrad oben rechts antippen, den Code vom Fernseher eingeben (steht in NOVA unter „Fernbedienung verbinden“ in der Einleitung oder in den Einstellungen) und auf „Verbinden“ tippen. Der Code bleibt gespeichert.
+
+Wichtig:
+- Kein Erneuern alle 7 Tage, keine Apple-ID, kein Kabel, kein PC nötig.
+- Die Fernbedienung braucht Internet (WLAN oder mobile Daten), der Fernseher auch.
+- Wenn sich die Web-App einmal nicht verbindet: App schließen, neu öffnen und kurz warten, sie verbindet sich automatisch neu.
